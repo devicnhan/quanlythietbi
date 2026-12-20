@@ -1,0 +1,67 @@
+{
+  "id": "/",
+  "name": "Quản lý thiết bị thu hồi vốn",
+  "short_name": "Quản lý TB",
+  "description": "Quản lý cho thuê thiết bị, hoàn vốn, đồng bộ Google Sheets offline-first",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#007aff",
+  "background_color": "#f5f5f7",
+  "lang": "vi",
+  "dir": "ltr",
+  "categories": ["finance", "productivity", "business"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Giao diện quản lý thiết bị trên mobile"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Đơn mới",
+      "short_name": "Đơn mới",
+      "description": "Tạo đơn cho thuê thiết bị mới",
+      "url": "/?tab=don&action=new",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Kho thiết bị",
+      "short_name": "Kho",
+      "description": "Xem danh sách thiết bị trong kho",
+      "url": "/?tab=kho",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
