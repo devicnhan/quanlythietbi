@@ -1,0 +1,151 @@
+{
+  "orders": [
+    {
+      "id": "o1",
+      "customer": "Đạt Đà Nẵng",
+      "phone": "0901234567",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "items": ["Mavic 4 Pro"],
+      "itemIds": [],
+      "out": ["Mavic 4 Pro"],
+      "back": [],
+      "disc": 0,
+      "fee": 0,
+      "total": 2000000,
+      "deposit": 500000,
+      "depositBack": false,
+      "pays": [{"amt": 500000, "m": "cash", "d": "2026-12-08"}],
+      "cost": 100000,
+      "status": "out",
+      "note": "",
+      "bnote": "",
+      "outAt": 1733635200000,
+      "inAt": null,
+      "paid": 500000
+    },
+    {
+      "id": "o2",
+      "customer": "Lan Hồ Chí Minh",
+      "phone": "0912345678",
+      "start": "2026-12-20",
+      "end": "2026-12-22",
+      "items": ["Canon EOS R5", "ƠNG pin LP-E6"],
+      "itemIds": [],
+      "out": [],
+      "back": [],
+      "disc": 0,
+      "fee": 200000,
+      "total": 4200000,
+      "deposit": 1000000,
+      "depositBack": false,
+      "pays": [{"amt": 1000000, "m": "bank", "d": "2026-12-18"}],
+      "cost": 150000,
+      "status": "booked",
+      "note": "",
+      "bnote": "",
+      "outAt": null,
+      "inAt": null,
+      "paid": 1000000
+    },
+    {
+      "id": "o3",
+      "customer": "Hùng Hà Nội",
+      "phone": "0933445566",
+      "start": "2026-11-25",
+      "end": "2026-11-27",
+      "items": ["Đèn LED Aputure 300d"],
+      "itemIds": [],
+      "out": ["Đèn LED Aputure 300d"],
+      "back": ["Đèn LED Aputure 300d"],
+      "disc": 0,
+      "fee": 0,
+      "total": 1500000,
+      "deposit": 300000,
+      "depositBack": true,
+      "pays": [{"amt": 1500000, "m": "cash", "d": "2026-11-25"}],
+      "cost": 80000,
+      "status": "in",
+      "note": "",
+      "bnote": "Bình thường",
+      "outAt": 1732492800000,
+      "inAt": 1732752000000,
+      "paid": 1500000
+    }
+  ],
+  "items": [
+    {
+      "id": "i1",
+      "name": "Mavic 4 Pro",
+      "code": "SN-DJI-001",
+      "cat": "Drone",
+      "price": 2000000,
+      "buy": 45000000,
+      "maint": false,
+      "note": "Drone quay phim profesional"
+    },
+    {
+      "id": "i2",
+      "name": "Canon EOS R5",
+      "code": "SN-CAN-002",
+      "cat": "Camera",
+      "price": 1500000,
+      "buy": 95000000,
+      "maint": false,
+      "note": "Camera full-frame"
+    },
+    {
+      "id": "i3",
+      "name": "ƠNG pin LP-E6",
+      "code": "ACC-003",
+      "cat": "Phụ kiện",
+      "price": 100000,
+      "buy": 1200000,
+      "maint": false,
+      "note": "Pin dự phòng đi kèm máy chính"
+    },
+    {
+      "id": "i4",
+      "name": "Thẻ nhớ 128GB",
+      "code": "ACC-004",
+      "cat": "Phụ kiện",
+      "price": 50000,
+      "buy": 700000,
+      "maint": false,
+      "note": "Thẻ nhớ SD"
+    },
+    {
+      "id": "i5",
+      "name": "Đèn LED Aputure 300d",
+      "code": "SN-LIT-005",
+      "cat": "Đèn",
+      "price": 1500000,
+      "buy": 18000000,
+      "maint": false,
+      "note": "Đèn chiếu sáng"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "j1",
+      "name": "Quay phim cưới Công viên",
+      "client": "Cặp tiền steward",
+      "date": "2026-12-15",
+      "days": 2,
+      "rev": 5000000,
+      "cost": 500000,
+      "items": ["Mavic 4 Pro", "Đèn LED Aputure 300d"],
+      "note": ""
+    }
+  ],
+  "settings": {
+    "id": "main",
+    "shop": "Cửa hàng Thiết Bị Media",
+    "phone": "0909887766",
+    "bankName": "Vietcombank",
+    "bin": "970436",
+    "acc": "1234567890",
+    "accName": "NGUYEN VAN A",
+    "note": "Cảm ơn quý khách"
+  }
+}

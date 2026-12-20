@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý thiết bị thu hồi vốn</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#007aff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="status-bar" id="statusBar"><span class="sync-dot"></span><span id="statusText">Đang đồng bộ…</span></div>
+
+<header class="appbar">
+  <div class="title" id="appbarTitle">Hôm nay</div>
+  <div class="right">
+    <button class="icon btn-ghost" id="btnSync" title="Đồng bộ">☁</button>
+    <button class="icon btn-ghost" id="btnMenu" title="Nút khác">⚙</button>
+  </div>
+</header>
+
+<nav class="bottom-nav safe-bottom">
+  <button class="tab active" data-tab="today" aria-label="Hôm nay"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v20M2 12h20"/></svg><span>Hôm nay</span></button>
+  <button class="tab" data-tab="lich" aria-label="Lịch"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Lịch</span></button>
+  <button class="tab" data-tab="don" aria-label="Đơn"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.47"/><path d="M1 3v2a4 4 0 0 1 4 4h16a4 4 0 0 0 4-4V3"/></svg><span>Đơn</span></button>
+  <button class="tab" data-tab="kho" aria-label="Kho"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Kho</span></button>
+  <button class="tab" data-tab="job" aria-label="Job" style="display:none"><svg viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8 15 3"/></svg><span>Job</span></button>
+  <button class="tab" data-tab="report" aria-label="Báo cáo" style="display:none"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="4"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="4"/></svg><span>Báo cáo</span></button>
+  <button class="tab" data-tab="settings" aria-label="Cài đặt" style="display:none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.51 1z"/></svg><span>Cài đặt</span></button>
+</nav>
+
+<button class="fab btn btn-primary btn-block" id="btnFab">+</button>
+
+<!-- Hôm nay -->
+<section id="page-today" class="page active">
+  <div class="card">
+    <h2>Tổng quan hôm nay</h2>
+    <div style="display:flex;gap:8px">
+      <div class="col" style="flex:1"><div class="section-title">Đơn hôm nay</div><div id="statTodayOrders" style="font-size:21px;font-weight:800">0</div></div>
+      <div class="col" style="flex:1"><div class="section-title">Thu hôm nay</div><div id="statTodayPaid" style="font-size:21px;font-weight:800">0đ</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Đơn sắp tới / đang thuê</h2>
+    <div id="listToday" style="min-height:44px">Không có đơn nào hôm nay.</div>
+  </div>
+</section>
+
+<!-- Lịch -->
+<section id="page-lich" class="page">
+  <div class="card">
+    <h2>Lịch</h2>
+    <div id="lichControls" style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="lichPrev">&lt;</button>
+      <span id="lichMonth" style="font-weight:800;font-size:15px">Tháng</span>
+      <button class="btn btn-ghost" id="lichNext">&gt;</button>
+    </div>
+    <div class="calendar" id="calendar">
+      <div class="head">T2</div><div class="head">T3</div><div class="head">T4</div><div class="head">T5</div><div class="head">T6</div><div class="head">T7</div><div class="head">CN</div>
+    </div>
+    <div id="lichList" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- Đơn -->
+<section id="page-don" class="page">
+  <div class="card">
+    <h2>Quản lý đơn</h2>
+    <div style="margin-bottom:8px"><input type="search" id="searchDon" placeholder="Tìm khách, SĐT…" inputmode="text"></div>
+    <div id="donCount" class="section-title"></div>
+    <div id="listDon"></div>
+    <div class="pagination" id="pagDon"></div>
+  </div>
+</section>
+
+<!-- Kho -->
+<section id="page-kho" class="page">
+  <div class="card">
+    <h2>Kho thiết bị</h2>
+    <div id="listKho"></div>
+  </div>
+</section>
+
+<!-- Job -->
+<section id="page-job" class="page">
+  <div class="card">
+    <h2>Quản lý job</h2>
+    <div id="listJob"></div>
+  </div>
+</section>
+
+<!-- Báo cáo -->
+<section id="page-report" class="page">
+  <div class="card">
+    <h2>Báo cáo hoàn vốn</h2>
+    <div id="listReport"></div>
+  </div>
+</section>
+
+<!-- Cài đặt -->
+<section id="page-settings" class="page">
+  <div class="card">
+    <h2>Cài đặt</h2>
+    <div id="listSettings"></div>
+  </div>
+</section>
+
+<!-- Bottom sheet form -->
+<section id="sheetForm" class="bottom-sheet">
+  <div class="sheet-handle"></div>
+  <h3 id="sheetTitle">Form</h3>
+  <form id="formSheet" novalidate>
+    <div id="sheetFields"></div>
+    <div id="sheetError" style="color:var(--danger);font-size:13px;margin:8px 0;display:none"></div>
+    <div class="actions" style="justify-content:flex-end;gap:8px">
+      <button type="button" class="btn btn-ghost" id="btnSheetCancel">Hủy</button>
+      <button type="submit" class="btn btn-primary" id="btnSheetSave">Lưu</button>
+    </div>
+  </form>
+</section>
+
+<!-- Xác nhận xóa -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="modal">
+    <h3 id="confirmTitle">Xác nhận xóa</h3>
+    <p id="confirmMsg"></p>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="btn btn-ghost" id="btnConfirmCancel">Hủy</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmOk">Xóa</button>
+    </div>
+  </div>
+</div>
+<script>
+// ================= CONFIG / STATE =================
+const DB_NAME = 'QuanLyThietBi';
+const DB_VER = 1;
+const PAGE_SIZE = 25;
+const DEBOUNCE_MS = 120;
+let db = null;
+let dbReady = null;
+let admin = true; // bản demo: admin. Sau này đọc từ settings/auth.
+let renderCount = 0;
+let debounceTimer = null;
+let isFocusedInput = false; // không render lại khi đang gõ
+let currentTab = 'today';
+let cashierName = 'Nhân viên';
+
+// ================= INDEXEDDB =================
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = e=>{
+      const d = e.target.result;
+      ['orders','items','jobs','settings','syncQueue'].forEach(s=>{
+        if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:'id',autoIncrement:true});
+      });
+    };
+    req.onsuccess = e=>{ db=e.target.result; resolve(db); };
+    req.onerror = e=>reject(e.target.error);
+  });
+}
+function col(name,mode='readonly'){ return db.transaction([name],mode).objectStore(name); }
+function getAll(name){ return new Promise((res,rej)=>{ const r=col(name).getAll(); r.onsuccess=()=>res(r.result); r.onerror=e=>rej(e.target.error); }); }
+function getOne(name,id){ return new Promise((res,rej)=>{ const r=col(name).get(id); r.onsuccess=()=>res(r.result); r.onerror=e=>rej(e.target.error); }); }
+function putOne(name,data){ return new Promise((res,rej)=>{ const tx=db.transaction([name],'readwrite'); const r=tx.objectStore(name).put(data); r.onsuccess=()=>res(r.result); tx.oncomplete=()=>res(r.result); r.onerror=e=>rej(e.target.error); }); }
+function delOne(name,id){ return new Promise((res,rej)=>{ const tx=db.transaction([name],'readwrite'); const r=tx.objectStore(name).delete(id); r.onsuccess=()=>res(r.result); tx.oncomplete=()=>res(r.result); r.onerror=e=>rej(e.target.error); }); }
+
+// ================= HELPERS =================
+const $ = s=>document.querySelector(s);
+const $$ = s=>Array.from(document.querySelectorAll(s));
+function $on(s,ev,h){ $$(s).forEach(el=>el.addEventListener(ev,h)); }
+function isoToDisplay(iso){ if(!iso) return ''; const p=iso.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+function displayToIso(v){ if(!v) return ''; const p=v.split('/'); if(p.length===3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`; return v; }
+function toInt(n){ return Math.max(0, Math.round(Number(n)||0)); }
+function formatMoney(n){ return toInt(n).toLocaleString('vi-VN')+'đ'; }
+function parseMoney(s){ if(s==null||s==='') return 0; return toInt(String(s).replace(/\./g,'').replace(/đ/g,'').replace(/,/g,'').trim()); }
+function id(){ return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+// Item lookup by id (1-to-1). Build maps lazily & cache per render cycle.
+let itemMapById = null;
+let itemMapByName = null;
+function ensureMaps(){
+  if(itemMapById) return;
+  // populated in render cycle from fresh data
+}
+function buildMaps(items){
+  itemMapById = new Map(items.map(i=>[i.id,i]));
+  itemMapByName = new Map();
+  items.forEach(i=>{ const s=itemMapByName.get(i.name)||[]; s.push(i); itemMapByName.set(i.name,s); });
+}
+function itemName(itemId, items){
+  if(!itemId) return '';
+  const it = itemMapById.get(itemId);
+  return it?it.name:'(mã '+itemId+')';
+}
+function itemById(itemId){ return itemMapById?itemMapById.get(itemId):null; }
+
+// Money in integer đồng (no float drift).
+// Job profit = 10% of max(0, rev - cost). Rental order = 100% of total.
+// Allocation to device proportional to price/day. Share% = share / buy price.
+// Guard: buy==0 or price==0 -> 0%, avoid NaN.
+function jobProfit(job){
+  const rev = toInt(job.rev), cost = toInt(job.cost);
+  return Math.round(Math.max(0, rev - cost) * 0.10);
+}
+function orderRentalShare(order, items){
+  // total money to allocate = order.total (100% rental). Allocate by price/day.
+  const total = toInt(order.total);
+  const itemIds = order.itemIds || order.items || [];
+  const byId = new Map(items.map(i=>[i.id,i]));
+  let sumPrice = 0;
+  const valid = [];
+  itemIds.forEach(ids=>{ const it=byId.get(ids); if(it && toInt(it.price)>0){ valid.push(it); sumPrice += toInt(it.price); } });
+  const out = [];
+  valid.forEach(it=>{
+    const price = toInt(it.price);
+    const share = sumPrice>0 ? Math.floor(total * price / sumPrice) : 0;
+    out.push({ id: it.id, name: it.name, price, buy: toInt(it.buy), share, pct: it.buy>0 ? Math.round(share*10000/it.buy)/100 : 0 });
+  });
+  // remainder due to flooring goes to first valid item
+  if(out.length && sumPrice>0){
+    const allocated = out.reduce((s,o)=>s+o.share,0);
+    out[0].share += (total - allocated);
+    out[0].pct = out[0].buy>0 ? Math.round(out[0].share*10000/out[0].buy)/100 : 0;
+  }
+  return out;
+}
+
+// ================= SEED =================
+async function seedFromDataJson(){
+  try{
+    const res = await fetch('data.json',{cache:'no-store'});
+    if(!res.ok) return;
+    const data = await res.json();
+    const existing = await getAll('items');
+    if(existing.length>0) return;
+    for(const it of data.items||[]) await putOne('items',it);
+    for(const o of data.orders||[]) await putOne('orders',o);
+    for(const j of data.jobs||[]) await putOne('jobs',j);
+    if(data.settings) await putOne('settings',{...data.settings,id:'main'});
+    console.log('Seeded from data.json');
+  }catch(e){ console.error('Seed error',e); }
+}
+
+// ================= RENDER QUEUE / DEBOUNCE =================
+function scheduleRender(){
+  if(debounceTimer) clearTimeout(debounceTimer);
+  if(isFocusedInput){ // vẫn lên lịch, nhưng đợi đến khi blur
+    debounceTimer = setTimeout(()=>{ if(!isFocusedInput) renderCurrent(); }, DEBOUNCE_MS);
+    return;
+  }
+  debounceTimer = setTimeout(renderCurrent, DEBOUNCE_MS);
+}
+function renderCurrent(){ renderTab(currentTab); }
+function renderAllTabs(){
+  renderTab('today'); renderTab('lich'); renderTab('don'); renderTab('kho'); renderTab('job'); renderTab('report'); renderTab('settings');
+}
+
+// UI chrome
+function setStatus(text,kind){
+  const bar=$('#statusBar'); const tx=$('#statusText');
+  if(!bar) return;
+  if(text){ tx.textContent=text; bar.className='status-bar'+(kind?' '+kind:''); bar.style.display='block'; }
+  else bar.style.display='none';
+}
+function setTabButtons(adminFlag){
+  $$('.bottom-nav .tab').forEach(t=>{
+    const adminOnly = ['job','report','settings'].includes(t.dataset.tab);
+    t.style.display = (adminOnly && !adminFlag)?'none':'flex';
+  });
+}
+function showPage(tabId){
+  $$('.page').forEach(p=>p.classList.remove('active'));
+  const p=$('#page-'+tabId); if(p) p.classList.add('active');
+  $$('.bottom-nav .tab').forEach(t=>t.classList.remove('active'));
+  const tb=$('.bottom-nav .tab[data-tab="'+tabId+'"]'); if(tb) tb.classList.add('active');
+  $('#appbarTitle').textContent = {today:'Hôm nay',lich:'Lịch',don:'Đơn',kho:'Kho',job:'Job',report:'Báo cáo',settings:'Cài đặt'}[tabId]||'App';
+  currentTab = tabId;
+  scheduleRender();
+}
+
+// input focus guard
+window.addEventListener('focusin',()=>{ isFocusedInput=true; });
+window.addEventListener('focusout',(e)=>{
+  // only clear if not focusing another input
+  setTimeout(()=>{ const d=document.activeElement; isFocusedInput = !!(d && (d.tagName==='INPUT'||d.tagName==='TEXTAREA'||d.tagName==='SELECT')); if(!isFocusedInput) renderCurrent(); }, 60);
+});
+// ================= RENDER: TODAY =================
+async function renderToday(){
+  const orders = await getAll('orders');
+  const today = new Date();
+  const tISO = today.toISOString().slice(0,10);
+  const todays = orders.filter(o=> o.start===tISO || o.end===tISO );
+  let paidToday = 0;
+  orders.forEach(o=>{ (o.pays||[]).forEach(p=>{ if(p.d===tISO) paidToday += toInt(p.amt); }); });
+  $('#statTodayOrders').textContent = todays.length;
+  $('#statTodayPaid').textContent = formatMoney(paidToday);
+  const el=$('#listToday');
+  if(!todays.length){ el.innerHTML='<div class="empty">Không có đơn nào hôm nay.</div>'; return; }
+  el.innerHTML = todays.map(o=>{
+    const st = {booked:'Sắp tới',out:'Đang thuê',in:'Đã trả',cancel:'Đã huỷ'}[o.status]||o.status;
+    const badge = o.status==='out'?'badge-blue':(o.status==='in'?'badge-green':'badge-gray');
+    return `<div class="list-item"><div class="main">#${o.id.slice(-4)} ${o.customer||'—'}</div><div class="sub">${isoToDisplay(o.start)} → ${isoToDisplay(o.end)} · ${st} · ${formatMoney(o.total||0)}</div><span class="badge ${badge}">${st}</span></div>`;
+  }).join('');
+}
+// ================= RENDER: LỊCH =================
+function daysInMonth(y,m){ return new Date(y,m,0).getDate(); }
+async function renderLich(){
+  const [orders, jobs] = await Promise.all([getAll('orders'), getAll('jobs')]);
+  const now = new Date();
+  let y = window._lichY || now.getFullYear();
+  let m = window._lichM || (now.getMonth()+1);
+  const first = new Date(y,m-1,1).getDay(); // 0=Sun
+  const total = daysInMonth(y,m);
+  $('#lichMonth').textContent = `Tháng ${m}/${y}`;
+  let html='<div class="head">T2</div><div class="head">T3</div><div class="head">T4</div><div class="head">T5</div><div class="head">T6</div><div class="head">T7</div><div class="head">CN</div>';
+  let dayIdx=1;
+  for(let w=0; w<6 && dayIdx<=total; w++){
+    for(let d=0; d<7; d++){
+      if(w===0 && d<first-1 && first>1){ html+='<div class="day"></div>'; continue; }
+      if(dayIdx>total){ html+='<div class="day"></div>'; continue; }
+      const iso = `${y}-${String(m).padStart(2,'0')}-${String(dayIdx).padStart(2,'0')}`;
+      const isToday = y===now.getFullYear() && m===now.getMonth()+1 && dayIdx===now.getDate();
+      const dayOrders = orders.filter(o=>(o.start<=iso && o.end>=iso));
+      const dayJobs = jobs.filter(j=> j.date===iso);
+      let tag='';
+      if(dayJobs.length) tag='J';
+      else if(dayOrders.length) tag='Đ';
+      let cls='day'; if(isToday) cls+=' today';
+      html+=`<div class="${cls}" data-iso="${iso}" role="button"><div class="num">${dayIdx}</div>${tag?'<div class="tag">'+tag+'</div>':''}</div>`;
+      dayIdx++;
+    }
+  }
+  $('#calendar').innerHTML = html;
+  // list below for selected month summary
+  const sel = `${y}-${String(m).padStart(2,'0')}`;
+  const monthOrders = orders.filter(o=> o.start.slice(0,7)===sel || o.end.slice(0,7)===sel);
+  const monthJobs = jobs.filter(j=> j.date.slice(0,7)===sel);
+  let lichHtml = `<div class="section-title">${monthOrders.length} đơn · ${monthJobs.length} job trong tháng</div>`;
+  [...monthOrders,...monthJobs].sort((a,b)=>(a.start||a.date).localeCompare(b.start||b.date)).slice(0,10).forEach(e=>{
+    const isJob = !!e.date;
+    lichHtml+=`<div class="list-item"><div class="main">${isJob?'[JOB] ':''}${e.name||e.customer||'—'}</div><div class="sub">${isJob?(e.client||''):(isoToDisplay(e.start)+' → '+isoToDisplay(e.end))} · ${isJob?formatMoney(e.rev):formatMoney(e.total||0)}</div><span class="badge ${isJob?'badge-green':'badge-blue'}">${isJob?'JOB':'ĐƠN'}</span></div>`;
+  });
+  $('#lichList').innerHTML = lichHtml || '<div class="empty">Trống trong tháng này.</div>';
+  // click day
+  $$('#calendar .day[data-iso]').forEach(el=>{
+    el.onclick=()=>{ renderDayDetail(el.dataset.iso); };
+  });
+}
+function renderDayDetail(iso){
+  // simple inline detail under calendar
+  const box=$('#lichList');
+  // placeholder
+  box.innerHTML = `<div class="card"><div class="section-title">Chi tiết ${isoToDisplay(iso)}</div><div id="dayDetail">Đang tải…</div></div>`;
+  (async()=>{
+    const [orders,jobs,items]=await Promise.all([getAll('orders'),getAll('jobs'),getAll('items')]);
+    buildMaps(items);
+    const dOrders = orders.filter(o=>o.start<=iso && o.end>=iso);
+    const dJobs = jobs.filter(j=>j.date===iso);
+    let h='';
+    dJobs.forEach(j=>{ h+=`<div class="list-item"><div class="main">[JOB] ${j.name}</div><div class="sub">${j.client||''} · ${j.days} ngày · ${formatMoney(j.rev)} · lợi ${formatMoney(jobProfit(j))}</div></div>`; });
+    dOrders.forEach(o=>{ h+=`<div class="list-item"><div class="main">${o.customer}</div><div class="sub">${isoToDisplay(o.start)} → ${isoToDisplay(o.end)} · ${formatMoney(o.total||0)}</div></div>`; });
+    $('#dayDetail').innerHTML = h||'<div class="empty">Không có đơn/job ngày này.</div>';
+  })();
+}
+// ================= RENDER: ĐƠN (paginated) =================
+let donPage=0, donFilter='';
+async function renderDon(){
+  const [orders, items] = await Promise.all([getAll('orders'), getAll('items')]);
+  buildMaps(items);
+  const q = donFilter.toLowerCase();
+  let list = orders.filter(o=> (o.customer||'').toLowerCase().includes(q) || (o.phone||'').includes(q));
+  list.sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+  const total = list.length;
+  const start = donPage*PAGE_SIZE, end = start+PAGE_SIZE;
+  const page = list.slice(start,end);
+  $('#donCount').textContent = `Tìm thấy ${total} đơn · trang ${donPage+1}`;
+  const el=$('#listDon');
+  if(!page.length){ el.innerHTML='<div class="empty">Không tìm thấy đơn.</div>'; $('#pagDon').innerHTML=''; return; }
+  el.innerHTML = page.map(o=>{
+    const st={booked:'Sắp tới',out:'Đang thuê',in:'Đã trả',cancel:'Đã huỷ'}[o.status]||o.status;
+    return `<div class="list-item"><div class="main">#${o.id.slice(-4)} ${o.customer||'—'}</div><div class="sub">${isoToDisplay(o.start)} → ${isoToDisplay(o.end)} · ${st} · ${formatMoney(o.total||0)} · đã thu ${formatMoney(o.paid||0)}</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn btn-ghost btn-block" onclick="openOrder('${o.id}')">Chi tiết</button><button class="btn btn-ghost btn-block" onclick="delOrder('${o.id}')">Xóa</button></div></div>`;
+  }).join('');
+  // pagination
+  const pages=Math.ceil(total/PAGE_SIZE);
+  let pg='';
+  for(let i=0;i<pages;i++) pg+=`<button class="btn btn-ghost${i===donPage?' btn-primary':''}" onclick="setDonPage(${i})">${i+1}</button>`;
+  $('#pagDon').innerHTML = pages>1?pg:'';
+}
+window.setDonPage=function(p){ donPage=p; scheduleRender(); };
+window.openOrder=function(id){
+  // quick view via bottom sheet (read-only stub)
+  getOne('orders',id).then(o=>{
+    if(!o) return;
+    $('#sheetTitle').textContent='Đơn #'+id.slice(-4);
+    $('#sheetFields').innerHTML=`
+      <label>Khách</label><input value="${o.customer||''}" disabled>
+      <label>SĐT</label><input value="${o.phone||''}" disabled>
+      <label>Tổng</label><input value="${formatMoney(o.total||0)}" disabled>
+      <label>Đã thu</label><input value="${formatMoney(o.paid||0)}" disabled>
+      <label>Trạng thái</label><select disabled><option ${o.status==='booked'?'selected':''}>Sắp tới</option><option ${o.status==='out'?'selected':''}>Đang thuê</option><option ${o.status==='in'?'selected':''}>Đã trả</option><option ${o.status==='cancel'?'selected':''}>Huỷ</option></select>
+    `;
+    $('#btnSheetSave').style.display='none';
+    $('#btnSheetCancel').textContent='Đóng';
+    $('#sheetForm').classList.add('open');
+  });
+};
+window.delOrder=function(id){
+  $('#confirmMsg').textContent='Bạn có chắc muốn xóa đơn này?';
+  $('#btnConfirmOk').onclick=async()=>{
+    await delOne('orders',id);
+    $('#modalConfirm').style.display='none';
+    scheduleRender();
+  };
+  $('#modalConfirm').style.display='flex';
+};
+// ================= RENDER: KHO =================
+async function renderKho(){
+  const items = await getAll('items');
+  buildMaps(items);
+  const el=$('#listKho');
+  if(!items.length){ el.innerHTML='<div class="empty">Chưa có thiết bị nào.</div>'; return; }
+  el.innerHTML = items.map(it=>{
+    const price = toInt(it.price); const buy = toInt(it.buy);
+    return `<div class="list-item"><div class="main">${it.name} <span class="badge badge-gray">${it.cat||'—'}</span></div><div class="sub">Mã: ${it.code||'—'} · Thuê ${formatMoney(price)}/ngày · Mua ${formatMoney(buy)} ${it.maint?'· Bảo trì':''}</div>${it.note?'<div class="sub" style="margin-top:4px">'+it.note+'</div>':''}</div>`;
+  }).join('');
+}
+// ================= RENDER: JOB =================
+async function renderJob(){
+  if(!admin){ $('#listJob').innerHTML='<div class="empty">Chỉ admin xem Job.</div>'; return; }
+  const [jobs, items] = await Promise.all([getAll('jobs'), getAll('items')]);
+  buildMaps(items);
+  const el=$('#listJob');
+  if(!jobs.length){ el.innerHTML='<div class="empty">Chưa có job nào.</div>'; return; }
+  el.innerHTML = jobs.map(j=>{
+    const profit = jobProfit(j);
+    return `<div class="list-item"><div class="main">${j.name}</div><div class="sub">${j.client||''} · ${j.date} · ${j.days} ngày · Doanh thu ${formatMoney(j.rev)} · Chi phí ${formatMoney(j.cost)}</div><div class="sub">Lợi nhuận 10%: <b>${formatMoney(profit)}</b></div></div>`;
+  }).join('');
+}
+// ================= RENDER: REPORT (memoized) =================
+async function renderReport(){
+  if(!admin){ $('#listReport').innerHTML='<div class="empty">Chỉ admin xem báo cáo.</div>'; return; }
+  const [orders, items] = await Promise.all([getAll('orders'), getAll('items')]);
+  // memoize: tính toán phân bổ một lần duyệt, không gọi lại lặp lại O(items×orders)
+  const allocById = new Map();
+  let totalRev=0, totalAlloc=0;
+  orders.forEach(o=>{
+    totalRev += toInt(o.total);
+    orderRentalShare(o, items).forEach(s=>{
+      totalAlloc += s.share;
+      allocById.set(s.id, (allocById.get(s.id)||0) + s.share);
+    });
+  });
+  let detail='';
+  items.forEach(it=>{
+    const alloc = allocById.get(it.id)||0;
+    const buy = toInt(it.buy);
+    const pct = buy>0 ? Math.round(alloc*10000/buy)/100 : 0;
+    detail+=`<div class="list-item"><div class="main">${it.name} <span class="badge badge-gray">${it.cat||'—'}</span></div><div class="sub">Đã phân bổ ${formatMoney(alloc)} · giá mua ${formatMoney(buy)} · ${pct}% hoàn vốn</div></div>`;
+  });
+  $('#listReport').innerHTML=`
+    <div class="list-item"><div class="main">Tổng doanh thu thuê</div><div class="sub">${formatMoney(totalRev)} (tính toàn bộ đơn cho thuê)</div></div>
+    <div class="list-item"><div class="main">Tổng đã phân bổ cho thiết bị</div><div class="sub">${formatMoney(totalAlloc)}</div></div>
+    <div class="section-title" style="margin-top:10px">Chi tiết phân bổ theo thiết bị</div>
+    ${detail||'<div class="empty">Chưa có dữ liệu phân bổ.</div>'}
+  `;
+}
+// ================= RENDER: SETTINGS =================
+async function renderSettings(){
+  const s = await getOne('settings','main') || {};
+  $('#listSettings').innerHTML=`
+    <div class="list-item"><div class="main">Tên cửa hàng</div><input id="stShop" value="${s.shop||''}"></div>
+    <div class="list-item"><div class="main">SĐT cửa hàng</div><input id="stPhone" type="tel" value="${s.phone||''}"></div>
+    <div class="list-item"><div class="main">Ngân hàng</div><input id="stBank" value="${s.bankName||''}"></div>
+    <div class="list-item"><div class="main">Số tài khoản (không hiển thị trên màn hình chính)</div><input id="stAcc" type="tel" value="${s.acc||''}"></div>
+    <div class="list-item"><div class="main">Chủ tài khoản</div><input id="stAccName" value="${s.accName||''}"></div>
+    <div class="actions" style="gap:8px;margin-top:12px"><button class="btn btn-primary btn-block" id="btnSaveSettings">Lưu cài đặt</button><button class="btn btn-ghost btn-block" id="btnBackup">Sao lưu JSON</button><button class="btn btn-ghost btn-block" id="btnRestore">Khôi phục JSON</button></div>
+  `;
+  $('#btnSaveSettings').onclick=async()=>{
+    const data = { id:'main', shop:$('#stShop').value, phone:$('#stPhone').value, bankName:$('#stBank').value, acc:$('#stAcc').value, accName:$('#stAccName').value, note:s.note||'Cảm ơn quý khách' };
+    await putOne('settings',data);
+    setStatus('Đã lưu cài đặt','success'); setTimeout(()=>setStatus(null),1500);
+  };
+  $('#btnBackup').onclick=exportBackup;
+  $('#btnRestore').onclick=importBackup;
+}
+// ================= RENDER DISPATCH =================
+async function renderTab(tab){
+  renderCount++;
+  switch(tab){
+    case 'today': await renderToday(); break;
+    case 'lich': await renderLich(); break;
+    case 'don': await renderDon(); break;
+    case 'kho': await renderKho(); break;
+    case 'job': await renderJob(); break;
+    case 'report': await renderReport(); break;
+    case 'settings': await renderSettings(); break;
+  }
+}
+// ================= BOOT =================
+window.addEventListener('DOMContentLoaded', async()=>{
+  try{
+    await openDB();
+    await seedFromDataJson();
+    setTabButtons(admin);
+    showPage('today');
+    // bottom nav
+    $$('.bottom-nav .tab').forEach(t=>t.addEventListener('click',()=>showPage(t.dataset.tab)));
+    // search don
+    const sd=$('#searchDon'); if(sd){ sd.addEventListener('input',e=>{ donFilter=e.target.value; donPage=0; scheduleRender(); }); }
+    // status online/offline
+    const upd=()=>setStatus(navigator.onLine?'':'Đang offline — dữ liệu vẫn lưu cục bộ', navigator.onLine?null:'offline');
+    window.addEventListener('online',upd); window.addEventListener('offline',upd); upd();
+    // fab placeholder
+    $('#btnFab').onclick=()=>{ setStatus('Chức năng thêm sẽ được bật ở giai đoạn sau.','success'); setTimeout(()=>setStatus(null),1500); };
+  }catch(e){ console.error('Boot error',e); setStatus('Lỗi khởi động: '+e.message,'danger'); }
+});
+// test hooks (exposed for automated tests)
+// ================= FORM: ĐƠN (bottom sheet) =================
+let sheetMode='order', sheetOrder={ id:null, customer:'', phone:'', start:'', end:'', itemIds:[], disc:0, fee:0, total:0, deposit:0, status:'booked', note:'' };
+function moneyDisplay(n){ return formatMoney(n); }
+function renderSheetOrder(){
+  $('#sheetTitle').textContent = sheetOrder.id?'Sửa đơn':'Đơn mới';
+  const items = itemMapById?Array.from(itemMapById.values()):[];
+  const chipsHtml = (sheetOrder.itemIds||[]).map(itemId=>{
+    const it = itemMapById.get(itemId);
+    if(!it) return '';
+    return `<span class="chip">${it.name} <span class="x" onclick="removeSheetItem('${itemId}')">&times;</span></span>`;
+  }).join('');
+  $('#sheetFields').innerHTML=`
+    <label>Khách hàng</label>
+    <input id="fCustomer" value="${escapeHtml(sheetOrder.customer||'')}">
+    <label>Số điện thoại</label>
+    <input id="fPhone" type="tel" inputmode="tel" value="${escapeHtml(sheetOrder.phone||'')}">
+    <label>Ngày lấy (dd/mm/yyyy)</label>
+    <input id="fStart" value="${isoToDisplay(sheetOrder.start)}">
+    <label>Ngày trả (dd/mm/yyyy)</label>
+    <input id="fEnd" value="${isoToDisplay(sheetOrder.end)}">
+    <label>Tổng tiền (đ)</label>
+    <input id="fTotal" type="text" inputmode="numeric" value="${sheetOrder.total?sheetOrder.total.toLocaleString('vi-VN'):''}">
+    <label>Giảm giá (đ)</label>
+    <input id="fDisc" type="text" inputmode="numeric" value="${sheetOrder.disc?sheetOrder.disc.toLocaleString('vi-VN'):''}">
+    <label>Phí phát sinh (đ)</label>
+    <input id="fFee" type="text" inputmode="numeric" value="${sheetOrder.fee?sheetOrder.fee.toLocaleString('vi-VN'):''}">
+    <div class="section-title" style="margin-top:10px">Thiết bị (tìm kiếm + chọn)</div>
+    <input id="fItemSearch" type="text" placeholder="Tìm thiết bị…" style="margin-bottom:6px">
+    <div id="fItemChips" style="margin-bottom:6px">${chipsHtml}</div>
+    <div id="fItemResults"></div>
+    <label class="money-hint" style="margin-top:8px">Tiền sẽ được chia cho thiết bị theo tỷ lệ giá thuê/ngày.</label>
+  `;
+  // search items
+  const search=$('#fItemSearch'); const res=$('#fItemResults');
+  search.oninput=()=>{
+    const q=search.value.toLowerCase();
+    const match = items.filter(it=> it.name.toLowerCase().includes(q) && !(sheetOrder.itemIds||[]).includes(it.id)).slice(0,8);
+    res.innerHTML = match.map(it=>`<div class="list-item" onclick="addSheetItem('${it.id}')"><div class="main">${it.name}</div><div class="sub">${it.cat||'—'} · ${formatMoney(toInt(it.price))}/ngày</div></div>`).join('')||'<div class="empty">Không tìm thấy.</div>';
+  };
+  search.oninput();
+  $('#btnSheetSave').style.display='inline-flex';
+  $('#btnSheetCancel').textContent='Hủy';
+  $('#sheetForm').classList.add('open');
+  // focus first input
+  setTimeout(()=>$('#fCustomer')&&$('#fCustomer').focus(),50);
+}
+window.addSheetItem=function(itemId){
+  if(!sheetOrder.itemIds) sheetOrder.itemIds=[];
+  if(!sheetOrder.itemIds.includes(itemId)) sheetOrder.itemIds.push(itemId);
+  renderSheetOrder();
+};
+window.removeSheetItem=function(itemId){
+  sheetOrder.itemIds=(sheetOrder.itemIds||[]).filter(x=>x!==itemId);
+  renderSheetOrder();
+};
+function escapeHtml(t){
+  let s=String(t==null?'');
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function openOrderSheet(){
+  sheetMode='order';
+  sheetOrder={ id:null, customer:'', phone:'', start:'', end:'', itemIds:[], disc:0, fee:0, total:0, deposit:0, status:'booked', note:'' };
+  renderSheetOrder();
+}
+$('#btnFab').onclick=openOrderSheet;
+$('#btnSheetCancel').onclick=()=>{ $('#sheetForm').classList.remove('open'); };
+$('#formSheet').onsubmit=async(e)=>{
+  e.preventDefault();
+  const btn=$('#btnSheetSave'); if(btn.disabled) return;
+  const customer=$('#fCustomer').value.trim();
+  const phone=$('#fPhone').value.trim();
+  const start=displayToIso($('#fStart').value.trim());
+  const end=displayToIso($('#fEnd').value.trim());
+  const total=parseMoney($('#fTotal').value);
+  const disc=parseMoney($('#fDisc').value);
+  const fee=parseMoney($('#fFee').value);
+  const itemIds = sheetOrder.itemIds||[];
+  let err='';
+  if(!customer) err='Vui lòng nhập khách hàng.';
+  else if(!start) err='Vui lòng nhập ngày lấy.';
+  else if(!end) err='Vui lòng nhập ngày trả.';
+  else if(new Date(end) < new Date(start)) err='Ngày trả phải sau ngày lấy.';
+  else if(total<=0) err='Tổng tiền phải lớn hơn 0.';
+  else if(itemIds.length===0) err='Vui lòng chọn ít nhất một thiết bị.';
+  if(err){ $('#sheetError').textContent=err; $('#sheetError').style.display='block'; $('#fCustomer').focus(); return; }
+  $('#sheetError').style.display='none';
+  btn.disabled=true; btn.textContent='Đang lưu…';
+  const data = { id: sheetOrder.id||id(), customer, phone, start, end, items: itemIds.map(i=>itemMapById.get(i).name), itemIds, out:[], back:[], disc, fee, total, deposit:0, depositBack:false, pays:[], cost:0, status:'booked', note:'', outAt:null, inAt:null, paid:0 };
+  try{
+    await putOne('orders', data);
+    $('#sheetForm').classList.remove('open');
+    setStatus('Đã lưu đơn.','success'); setTimeout(()=>setStatus(null),1500);
+    scheduleRender();
+  }catch(err2){
+    btn.disabled=false; btn.textContent='Lưu';
+    $('#sheetError').textContent='Lưu thất bại: '+err2.message; $('#sheetError').style.display='block';
+  }finally(){ btn.disabled=false; btn.textContent='Lưu'; }
+};
+window.__dev = { jobProfit: jobProfit, orderRentalShare: orderRentalShare, toInt: toInt, formatMoney: formatMoney, parseMoney: parseMoney, displayToIso: displayToIso, isoToDisplay: isoToDisplay };
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./service-worker.js').catch(e=>console.log('SW register failed', e));
+}
+</script>
+</body>
+</html>
